@@ -1,0 +1,46 @@
+#!/usr/bin/env zsh
+set -e
+
+##============================================================##
+## Point d'entrée de la CI immosquare : go vet, tests et
+## compilation du module, puis construction d'un Caddy qui
+## l'embarque, comme le fait build.sh pour les frontaux. Sur le
+## runner, Go, GOPATH et GOTOOLCHAIN viennent de /etc/zsh/zshenv :
+## GOTOOLCHAIN=auto installe la version qu'exige go.mod.
+## test/test_provider.go appelle la vraie API DNS : il est compilé,
+## jamais lancé.
+##============================================================##
+cd -- "${0:A:h:h}"
+
+ci_action="${1:-all}"
+if [ "$#" -gt 1 ]; then
+    echo "Usage: $0 [all|init|test]" >&2
+    exit 1
+fi
+
+case "$ci_action" in
+    all|init|test) ;;
+    *)
+        echo "Usage: $0 [all|init|test]" >&2
+        exit 1
+        ;;
+esac
+
+echo "Using Go : $(go version)"
+
+if [ "$ci_action" = "all" ] || [ "$ci_action" = "init" ]; then
+    go mod download
+fi
+
+if [ "$ci_action" = "all" ] || [ "$ci_action" = "test" ]; then
+    go vet ./...
+    go test ./...
+
+    build_dir="$(mktemp -d)"
+    trap 'rm -rf -- "${build_dir}"' EXIT
+    go run github.com/caddyserver/xcaddy/cmd/xcaddy@v0.4.7 build \
+        --with github.com/immosquare/caddy-dns-immosquare=. \
+        --output "${build_dir}/caddy"
+    "${build_dir}/caddy" list-modules | grep -qx 'dns.providers.immosquare'
+    echo "Caddy embarque dns.providers.immosquare"
+fi
