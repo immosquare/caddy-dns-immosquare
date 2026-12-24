@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.1.2] - 2026-12-23
+
+### Changed
+
+- Format the Go sources with `gofmt`; the behavior is unchanged
+- Rewrite the README for a public audience
+
+### Fixed
+
+- Set the `Version` constant to the released version: it still reads `1.1.0` in v1.1.1
+
+## [1.1.1] - 2026-10-02
+
+### Changed
+
+- Document the merged provider and its HTTP contract; the code is the same as in 1.1.0
+
 ## [1.1.0] - 2026-10-02
 
 ### Changed

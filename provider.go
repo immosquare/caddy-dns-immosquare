@@ -13,7 +13,7 @@ import (
 )
 
 // Version of the immosquare DNS provider.
-const Version = "1.1.0"
+const Version = "1.1.2"
 
 // defaultMinTTL is the minimum TTL applied to records created via this provider.
 // Prevents issues with TTL 0 (e.g. certmagic ACME challenges) falling back to
