@@ -27,5 +27,5 @@ xcaddy build --with github.com/immosquare/caddy-dns-immosquare=.
 
 ## Conventions
 
-- Go code is indented with 2 spaces; files are not run through `gofmt`
+- Go code is formatted with `gofmt` (tabs)
 - Releases are tags `vX.Y.Z`, with the `Version` constant in `provider.go` and `CHANGELOG.md` updated. The `v` is intentional: Go requires it on module versions, so this repository does not follow the immosquare convention of unprefixed `X.Y.Z` tags. Do not rename them (`.claude/rules/caddy-dns-immosquare-release.md`)
